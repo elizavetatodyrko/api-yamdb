@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Comment, Genre, GenreTitle, Review, Title
+from .models import Category, Comment, Genre, Review, Title
 
 
 @admin.register(Category)
@@ -22,9 +22,6 @@ class TitleAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'year', 'category')
     list_filter = ('category', 'genre')
     search_fields = ('name',)
-
-
-admin.site.register(GenreTitle)
 
 
 @admin.register(Review)

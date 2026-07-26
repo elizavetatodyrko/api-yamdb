@@ -1,5 +1,6 @@
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
+from django.db.models import Avg
 from django.shortcuts import get_object_or_404
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
@@ -8,14 +9,24 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import AccessToken
 
-from .models import User
-from .permissions import IsAdmin
-from .serializers import (
-    SignUpSerializer, TokenObtainSerializer, UserMeSerializer, UserSerializer
+from reviews.models import Category, Genre, Review, Title
+from users.models import User
+
+from .filters import TitleFilter
+from .permissions import (
+    IsAdmin, IsAdminOrReadOnly, IsAuthorModeratorAdminOrReadOnly
 )
+from .serializers import (
+    CategorySerializer, CommentSerializer, GenreSerializer,
+    ReviewSerializer, SignUpSerializer, TitleReadSerializer,
+    TitleWriteSerializer, TokenObtainSerializer, UserMeSerializer,
+    UserSerializer
+)
+from .viewsets import CategoryGenreBaseViewSet
 
 
 def send_confirmation_code(user):
+    """Генерирует confirmation_code и отправляет его на email пользователя."""
     confirmation_code = default_token_generator.make_token(user)
     send_mail(
         subject='Код подтверждения YaMDb',
@@ -92,3 +103,61 @@ class UserViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
         serializer = UserMeSerializer(request.user)
         return Response(serializer.data)
+
+
+class CategoryViewSet(CategoryGenreBaseViewSet):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+
+
+class GenreViewSet(CategoryGenreBaseViewSet):
+    queryset = Genre.objects.all()
+    serializer_class = GenreSerializer
+
+
+class TitleViewSet(viewsets.ModelViewSet):
+    queryset = Title.objects.annotate(
+        rating=Avg('reviews__score')
+    ).order_by('name')
+    permission_classes = (IsAdminOrReadOnly,)
+    filterset_class = TitleFilter
+    http_method_names = ('get', 'post', 'patch', 'delete', 'head', 'options')
+
+    def get_serializer_class(self):
+        if self.request.method in ('POST', 'PATCH'):
+            return TitleWriteSerializer
+        return TitleReadSerializer
+
+
+class ReviewViewSet(viewsets.ModelViewSet):
+    serializer_class = ReviewSerializer
+    permission_classes = (IsAuthorModeratorAdminOrReadOnly,)
+    http_method_names = ('get', 'post', 'patch', 'delete', 'head', 'options')
+
+    def get_title(self):
+        return get_object_or_404(Title, id=self.kwargs.get('title_id'))
+
+    def get_queryset(self):
+        return self.get_title().reviews.all()
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user, title=self.get_title())
+
+
+class CommentViewSet(viewsets.ModelViewSet):
+    serializer_class = CommentSerializer
+    permission_classes = (IsAuthorModeratorAdminOrReadOnly,)
+    http_method_names = ('get', 'post', 'patch', 'delete', 'head', 'options')
+
+    def get_review(self):
+        return get_object_or_404(
+            Review,
+            id=self.kwargs.get('review_id'),
+            title_id=self.kwargs.get('title_id'),
+        )
+
+    def get_queryset(self):
+        return self.get_review().comments.all()
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user, review=self.get_review())

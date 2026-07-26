@@ -1,0 +1,16 @@
+"""Общие константы-ограничения, используемые в моделях и сериализаторах."""
+
+# users
+USERNAME_MAX_LENGTH = 150
+FIRST_NAME_MAX_LENGTH = 150
+LAST_NAME_MAX_LENGTH = 150
+EMAIL_MAX_LENGTH = 254
+FORBIDDEN_USERNAMES = ('me',)
+
+# reviews
+TITLE_NAME_MAX_LENGTH = 256
+CATEGORY_NAME_MAX_LENGTH = 256
+GENRE_NAME_MAX_LENGTH = 256
+
+MIN_SCORE = 1
+MAX_SCORE = 10

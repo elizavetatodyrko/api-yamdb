@@ -2,14 +2,19 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from core.constants import (
+    CATEGORY_NAME_MAX_LENGTH, GENRE_NAME_MAX_LENGTH, MAX_SCORE, MIN_SCORE,
+    TITLE_NAME_MAX_LENGTH
+)
+
 from .validators import validate_year_not_in_future
 
 User = settings.AUTH_USER_MODEL
 
 
 class Category(models.Model):
-    name = models.CharField('Название', max_length=256)
-    slug = models.SlugField('Слаг', max_length=50, unique=True)
+    name = models.CharField('Название', max_length=CATEGORY_NAME_MAX_LENGTH)
+    slug = models.SlugField('Слаг', unique=True)
 
     class Meta:
         ordering = ('name',)
@@ -21,8 +26,8 @@ class Category(models.Model):
 
 
 class Genre(models.Model):
-    name = models.CharField('Название', max_length=256)
-    slug = models.SlugField('Слаг', max_length=50, unique=True)
+    name = models.CharField('Название', max_length=GENRE_NAME_MAX_LENGTH)
+    slug = models.SlugField('Слаг', unique=True)
 
     class Meta:
         ordering = ('name',)
@@ -34,14 +39,13 @@ class Genre(models.Model):
 
 
 class Title(models.Model):
-    name = models.CharField('Название', max_length=256)
+    name = models.CharField('Название', max_length=TITLE_NAME_MAX_LENGTH)
     year = models.IntegerField(
         'Год выпуска', validators=[validate_year_not_in_future], db_index=True
     )
     description = models.TextField('Описание', blank=True)
     genre = models.ManyToManyField(
-        Genre, through='GenreTitle', related_name='titles',
-        verbose_name='Жанр'
+        Genre, related_name='titles', verbose_name='Жанр'
     )
     category = models.ForeignKey(
         Category,
@@ -60,20 +64,6 @@ class Title(models.Model):
         return self.name
 
 
-class GenreTitle(models.Model):
-    """Промежуточная модель связи произведения и жанра (для импорта csv)."""
-
-    title = models.ForeignKey(Title, on_delete=models.CASCADE)
-    genre = models.ForeignKey(Genre, on_delete=models.CASCADE)
-
-    class Meta:
-        verbose_name = 'Жанр произведения'
-        verbose_name_plural = 'Жанры произведений'
-
-    def __str__(self):
-        return f'{self.title} — {self.genre}'
-
-
 class Review(models.Model):
     title = models.ForeignKey(
         Title,
@@ -88,11 +78,15 @@ class Review(models.Model):
         related_name='reviews',
         verbose_name='Автор',
     )
-    score = models.PositiveSmallIntegerField(
+    score = models.SmallIntegerField(
         'Оценка',
         validators=[
-            MinValueValidator(1, 'Оценка не может быть меньше 1'),
-            MaxValueValidator(10, 'Оценка не может быть больше 10'),
+            MinValueValidator(
+                MIN_SCORE, f'Оценка не может быть меньше {MIN_SCORE}'
+            ),
+            MaxValueValidator(
+                MAX_SCORE, f'Оценка не может быть больше {MAX_SCORE}'
+            ),
         ],
     )
     pub_date = models.DateTimeField(
