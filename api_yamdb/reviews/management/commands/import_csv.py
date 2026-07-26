@@ -81,7 +81,8 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING(
                     f'users.csv строка {row}: пропущена ({e})'
                 ))
-        self.stdout.write(f'users.csv: {created} загружено, {skipped} пропущено')
+        self.stdout.write(
+            f'users.csv: {created} загружено, {skipped} пропущено')
 
     def import_simple(self, path, filename, model):
         rows = self._rows(path, filename)
@@ -98,7 +99,8 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING(
                     f'{filename} строка {row}: пропущена ({e})'
                 ))
-        self.stdout.write(f'{filename}: {created} загружено, {skipped} пропущено')
+        self.stdout.write(
+            f'{filename}: {created} загружено, {skipped} пропущено')
 
     def import_titles(self, path):
         rows = self._rows(path, 'titles.csv')
@@ -124,7 +126,8 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING(
                     f'titles.csv строка {row}: пропущена ({e})'
                 ))
-        self.stdout.write(f'titles.csv: {created} загружено, {skipped} пропущено')
+        self.stdout.write(
+            f'titles.csv: {created} загружено, {skipped} пропущено')
 
     def import_genre_title(self, path):
         rows = self._rows(path, 'genre_title.csv')
@@ -176,7 +179,8 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING(
                     f'review.csv строка {row}: пропущена ({e})'
                 ))
-        self.stdout.write(f'review.csv: {created} загружено, {skipped} пропущено')
+        self.stdout.write(
+            f'review.csv: {created} загружено, {skipped} пропущено')
 
     def import_comments(self, path):
         rows = self._rows(path, 'comments.csv')
