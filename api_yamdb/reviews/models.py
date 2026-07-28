@@ -6,7 +6,6 @@ from core.constants import (
     CATEGORY_NAME_MAX_LENGTH, GENRE_NAME_MAX_LENGTH, MAX_SCORE, MIN_SCORE,
     TITLE_NAME_MAX_LENGTH
 )
-
 from .validators import validate_year_not_in_future
 
 User = settings.AUTH_USER_MODEL
@@ -40,7 +39,7 @@ class Genre(models.Model):
 
 class Title(models.Model):
     name = models.CharField('Название', max_length=TITLE_NAME_MAX_LENGTH)
-    year = models.IntegerField(
+    year = models.SmallIntegerField(
         'Год выпуска', validators=[validate_year_not_in_future], db_index=True
     )
     description = models.TextField('Описание', blank=True)

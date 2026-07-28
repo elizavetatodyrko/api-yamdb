@@ -83,6 +83,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'users.User'
 
+# Максимальная длина email — используется в сериализаторах, не привязанных
+# к модели напрямую (например, SignUpSerializer).
+EMAIL_MAX_LENGTH = 254
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',

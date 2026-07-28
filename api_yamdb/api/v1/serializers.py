@@ -1,7 +1,8 @@
+from django.conf import settings
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from rest_framework import serializers
 
-from core.constants import EMAIL_MAX_LENGTH, USERNAME_MAX_LENGTH
+from core.constants import USERNAME_MAX_LENGTH
 from reviews.models import Category, Comment, Genre, Review, Title
 from users.models import User
 from users.validators import validate_username_not_me
@@ -14,7 +15,7 @@ class SignUpSerializer(serializers.Serializer):
         max_length=USERNAME_MAX_LENGTH,
         validators=[UnicodeUsernameValidator(), validate_username_not_me],
     )
-    email = serializers.EmailField(max_length=EMAIL_MAX_LENGTH)
+    email = serializers.EmailField(max_length=settings.EMAIL_MAX_LENGTH)
 
     def validate(self, data):
         username = data['username']
